@@ -14,6 +14,7 @@ import CardSearchResult from '@components/cardlist/CardSearchResult';
 import DbCardResultList from '@components/cardlist/CardSearchResultsComponent/DbCardResultList';
 import { useSortDialog } from '@components/cardlist/CardSortDialog';
 import { CardsMap, InvestigatorChoice } from '@data/types/Card';
+import { getCanonicalCardCode } from '@data/types/cardHelpers';
 import COLORS from '@styles/colors';
 import space, { m, s, xs } from '@styles/space';
 import StyleContext from '@styles/StyleContext';
@@ -191,6 +192,11 @@ function DeckChecklistView({
     if (!effectiveDeckKey) {
       return;
     }
+    const slotsToAssemble = currentSlots ?? {};
+    const reclaimedCanonicalCodes = Object.keys(slotsToAssemble).map(code => {
+      const card = cardsMap[code];
+      return card ? getCanonicalCardCode(card) : code;
+    });
     dispatch(
       confirmPhysicalDeckAssembly({
         deckKey: effectiveDeckKey,
@@ -206,7 +212,8 @@ function DeckChecklistView({
           parsedDeck.deckEdits?.nameChange ||
           parsedDeck.deck?.name ||
           campaignDeck?.name,
-        physicalSlots: currentSlots ?? {},
+        physicalSlots: slotsToAssemble,
+        reclaimedCanonicalCodes,
         assembledAt: new Date().toISOString(),
       })
     );
@@ -221,6 +228,7 @@ function DeckChecklistView({
     investigator?.front.code,
     effectiveDeckId,
     currentSlots,
+    cardsMap,
   ]);
 
   const handleDisassemble = useCallback(() => {

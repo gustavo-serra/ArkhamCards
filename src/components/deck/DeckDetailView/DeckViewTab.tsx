@@ -26,6 +26,7 @@ import COLORS from '@styles/colors';
 import DeckProgressComponent from '../DeckProgressComponent';
 import { BODY_OF_A_YITHIAN } from '@app_constants';
 import Card, { CardsMap, InvestigatorChoice } from '@data/types/Card';
+import { getCanonicalCardCode } from '@data/types/cardHelpers';
 import TabooSet from '@data/types/TabooSet';
 import space, { isBig, s, xs } from '@styles/space';
 import StyleContext from '@styles/StyleContext';
@@ -142,6 +143,11 @@ function DeckPhysicalBoxSection({
     if (!effectiveDeckKey) {
       return;
     }
+    const slotsToAssemble = parsedDeck.slots || {};
+    const reclaimedCanonicalCodes = Object.keys(slotsToAssemble).map(code => {
+      const card = cards[code];
+      return card ? getCanonicalCardCode(card) : code;
+    });
     dispatch(
       confirmPhysicalDeckAssembly({
         deckKey: effectiveDeckKey,
@@ -149,7 +155,8 @@ function DeckPhysicalBoxSection({
         investigatorCode,
         deckId: effectiveDeckId,
         deckName: parsedDeck.deck?.name || deck.name,
-        physicalSlots: parsedDeck.slots || {},
+        physicalSlots: slotsToAssemble,
+        reclaimedCanonicalCodes,
         assembledAt: new Date().toISOString(),
       })
     );
@@ -162,6 +169,7 @@ function DeckPhysicalBoxSection({
     parsedDeck.deck?.name,
     deck.name,
     parsedDeck.slots,
+    cards,
   ]);
 
   const handleDisassemble = useCallback(() => {
@@ -290,7 +298,7 @@ function DeckPhysicalBoxSection({
                 thin
               />
             ) }
-            { isAssembled && borrowedCount > 0 && !plan.hasPendingUpgrade && (
+            { isAssembled && (borrowedCount > 0 || uncertainCount > 0) && !plan.hasPendingUpgrade && (
               <DeckButton
                 icon="check-thin"
                 color="default"

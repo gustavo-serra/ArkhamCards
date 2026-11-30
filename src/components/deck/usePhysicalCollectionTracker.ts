@@ -831,10 +831,10 @@ export function useTrackedPhysicalDecks(
       }
     });
 
-    // Sort newest campaign / newest assembled first (higher priority for physical possession)
+    // Sort newest campaign / newest explicit assembly/reclaim first (higher priority for physical possession)
     const sorted = sortBy(
       allTrackedDecks,
-      d => -(d.campaignRecencyMs && d.campaignRecencyMs > 0 ? d.campaignRecencyMs : parseTimestampMs(d.assembledAt)),
+      d => -Math.max(d.campaignRecencyMs || 0, parseTimestampMs(d.assembledAt)),
       d => -parseTimestampMs(d.assembledAt)
     );
     const assembledDecksList = filter(sorted, d => d.assembled);
@@ -976,14 +976,10 @@ export function usePhysicalCollectionAllocations(
       });
     });
 
-    // Since `assembledDecksList` is already sorted by campaign recency / `assembledAt` descending,
-    // the newest campaign holds physical priority with certainty, while contested remaining copies
-    // among multiple older campaigns automatically enter as "uncertain (?)" unless manually confirmed.
-    const newestGlobalCampaignId =
-      assembledDecksList[0]?.campaignUuid ||
-      assembledDecksList[0]?.campaignId?.campaignId ||
-      assembledDecksList[0]?.deckKey;
-
+    // Since `assembledDecksList` is already sorted by effective recency / `assembledAt` descending,
+    // for each card the highest-priority campaign holds physical priority with certainty, while
+    // contested remaining copies among multiple older campaigns automatically enter as "uncertain (?)"
+    // unless manually confirmed.
     forEach(canonicalToDeckRequests, (requests, canonicalCode) => {
       const sampleCard = canonicalToSampleCard[canonicalCode] || cardsMap[canonicalCode];
       const totalOwned = getCardOwnedCount(
@@ -1002,7 +998,13 @@ export function usePhysicalCollectionAllocations(
       const getDeckLabel = (d: TrackedPhysicalDeck): string =>
         d.campaignName ? `${d.deck.name} (${d.campaignName})` : d.deck.name;
 
-      // 1. Identify certain holders (manually confirmed >= 0, or in the newest campaign when unconfirmed)
+      const topRequest = requests[0];
+      const topCardCampaignId =
+        topRequest?.deck.campaignUuid ||
+        topRequest?.deck.campaignId?.campaignId ||
+        topRequest?.deck.deckKey;
+
+      // 1. Identify certain holders (manually confirmed >= 0, or in the highest-priority campaign for this card)
       const heldByDeckKey: { [key: string]: number } = {};
       const uncertainByDeckKey: { [key: string]: number } = {};
       const ambiguousRequests: typeof requests = [];
@@ -1027,8 +1029,8 @@ export function usePhysicalCollectionAllocations(
           return;
         }
         const reqCampId = req.deck.campaignUuid || req.deck.campaignId?.campaignId || req.deck.deckKey;
-        const isNewestCampaign = !!newestGlobalCampaignId && reqCampId === newestGlobalCampaignId;
-        if (manualVal === undefined && isNewestCampaign) {
+        const isTopCampaignForCard = !!topCardCampaignId && reqCampId === topCardCampaignId;
+        if (manualVal === undefined && isTopCampaignForCard) {
           const held = Math.min(req.physicalCopies, Math.max(0, remainingAvailable));
           heldByDeckKey[req.deck.deckKey] = held;
           remainingAvailable = Math.max(0, remainingAvailable - held);

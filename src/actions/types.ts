@@ -1331,6 +1331,7 @@ export interface PhysicalDeckAssemblyEntry {
   deckId: DeckId;
   deckName?: string;
   physicalSlots: Slots;
+  reclaimedCanonicalCodes?: string[];
   assembledAt: string;
 }
 

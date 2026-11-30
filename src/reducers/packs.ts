@@ -27,14 +27,17 @@ import {
   SET_PHYSICAL_COLLECTION_MODE,
 } from '@actions/types';
 
-function toAssembledDeckState(entry: PhysicalDeckAssemblyEntry): AssembledDeckState {
+function toAssembledDeckState(
+  entry: PhysicalDeckAssemblyEntry,
+  existing?: AssembledDeckState
+): AssembledDeckState {
   return {
     deckKey: entry.deckKey,
-    campaignId: entry.campaignId,
-    campaignName: entry.campaignName,
-    investigatorCode: entry.investigatorCode,
+    campaignId: entry.campaignId || existing?.campaignId,
+    campaignName: entry.campaignName || existing?.campaignName,
+    investigatorCode: entry.investigatorCode || existing?.investigatorCode || '',
     deckId: entry.deckId,
-    deckName: entry.deckName,
+    deckName: entry.deckName || existing?.deckName,
     tracked: true,
     assembled: true,
     physicalSlots: { ...entry.physicalSlots },
@@ -273,7 +276,29 @@ export default function(
 
   if (action.type === CONFIRM_PHYSICAL_DECK_ASSEMBLY) {
     const nextDecks = { ...(state.assembled_decks || {}) };
-    nextDecks[action.deckKey] = toAssembledDeckState(action);
+    const reclaimedCodes = new Set<string>([
+      ...Object.keys(action.physicalSlots || {}),
+      ...(action.reclaimedCanonicalCodes || []),
+    ]);
+    forEach(nextDecks, (deckState, key) => {
+      if (key !== action.deckKey && deckState?.confirmedSlots) {
+        let changed = false;
+        const nextConfirmed = { ...deckState.confirmedSlots };
+        reclaimedCodes.forEach(code => {
+          if (nextConfirmed[code] !== undefined) {
+            delete nextConfirmed[code];
+            changed = true;
+          }
+        });
+        if (changed) {
+          nextDecks[key] = {
+            ...deckState,
+            confirmedSlots: nextConfirmed,
+          };
+        }
+      }
+    });
+    nextDecks[action.deckKey] = toAssembledDeckState(action, nextDecks[action.deckKey]);
     return {
       ...state,
       assembled_decks: nextDecks,
@@ -283,7 +308,7 @@ export default function(
   if (action.type === CONFIRM_MULTIPLE_PHYSICAL_DECKS_ASSEMBLY) {
     const nextDecks = { ...(state.assembled_decks || {}) };
     forEach(action.decks, entry => {
-      nextDecks[entry.deckKey] = toAssembledDeckState(entry);
+      nextDecks[entry.deckKey] = toAssembledDeckState(entry, nextDecks[entry.deckKey]);
     });
     return {
       ...state,
