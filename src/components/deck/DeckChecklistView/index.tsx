@@ -1,13 +1,19 @@
 import React, { useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react';
-import { Text, View, StyleSheet, ScrollView } from 'react-native';
+import { Alert, AlertButton, Text, View, StyleSheet, ScrollView } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'ttag';
 import { useKeepAwake } from 'expo-keep-awake';
-import { find, groupBy, map } from 'lodash';
+import { filter, find, groupBy, map } from 'lodash';
+import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 
 import { TouchableOpacity } from '@components/core/Touchables';
 import { Slots, SortType, DeckId, CampaignId } from '@actions/types';
-import { confirmPhysicalDeckAssembly, disassemblePhysicalDeck, setDeckPhysicalTracking } from '@actions';
+import {
+  confirmPhysicalDeckAssembly,
+  disassemblePhysicalDeck,
+  setDeckCardPhysicalPossession,
+  setDeckPhysicalTracking,
+} from '@actions';
 import { AppState, getCardSort } from '@reducers';
 import { resetDeckChecklist } from '@components/deck/actions';
 import CardSearchResult from '@components/cardlist/CardSearchResult';
@@ -29,6 +35,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import HeaderButton from '@components/core/HeaderButton';
 import { ListCard } from '@data/types/ListCard';
 import {
+  CardPhysicalHolder,
   ChecklistCardQuantity,
   ChecklistRetrieveItem,
   getSafeDeckUuid,
@@ -104,7 +111,7 @@ function ChecklistRetrieveSectionBlock({
   return (
     <View style={[styles.guideSection, { borderColor: colors.L10 }]}>
       <Text style={[typography.small, typography.bold, { color: colors.darkText }]}>
-        { t`🔄 Retrieve from Other Decks` } ({ totalCount })
+        { t`Retrieve from Other Decks` } ({ totalCount })
       </Text>
       { items.length === 0 ? (
         <Text style={[typography.small, { color: colors.M, marginTop: 2 }]}>
@@ -131,30 +138,97 @@ function ChecklistRetrieveSectionBlock({
   );
 }
 
+interface CardSourceHint {
+  canonicalCode: string;
+  icon: 'archive-outline' | 'swap-horizontal' | 'help-circle-outline' | 'alert-circle-outline';
+  isWarning: boolean;
+  label: string;
+  canPickSource: boolean;
+  candidateHolders: CardPhysicalHolder[];
+  heldBySelfNow: number;
+  targetCount: number;
+}
+
 function ChecklistCard({
   id,
   card,
   pressCard,
+  sourceHint,
+  onPickSource,
 }: {
   id: string;
   card: ListCard;
   pressCard: (code: string, card: ListCard) => void;
+  sourceHint?: CardSourceHint;
+  onPickSource?: (card: ListCard, hint: CardSourceHint) => void;
 }) {
+  const { colors, typography } = useContext(StyleContext);
   const { checklist, toggleValue } = useChecklistCount(card.code);
   const [count] = useDeckSlotCount(card.code);
+  const handlePickSource = useCallback(() => {
+    if (sourceHint && onPickSource) {
+      onPickSource(card, sourceHint);
+    }
+  }, [card, sourceHint, onPickSource]);
+
   return (
-    <CardSearchResult
-      card={card}
-      onPressId={pressCard}
-      id={id}
-      backgroundColor="transparent"
-      control={{
-        type: 'count_with_toggle',
-        count,
-        values: checklist,
-        toggleValue,
-      }}
-    />
+    <View>
+      <CardSearchResult
+        card={card}
+        onPressId={pressCard}
+        id={id}
+        backgroundColor="transparent"
+        control={{
+          type: 'count_with_toggle',
+          count,
+          values: checklist,
+          toggleValue,
+        }}
+      />
+      { !!sourceHint && (
+        sourceHint.canPickSource ? (
+          <TouchableOpacity
+            style={[styles.sourceHintRow, { borderBottomColor: colors.L15 }]}
+            onPress={handlePickSource}
+          >
+            <MaterialCommunityIcons
+              name={sourceHint.icon}
+              size={14}
+              color={sourceHint.isWarning ? colors.warn : colors.M}
+            />
+            <Text
+              style={[
+                typography.small,
+                styles.sourceHintText,
+                { color: sourceHint.isWarning ? colors.warn : colors.M },
+              ]}
+              numberOfLines={2}
+            >
+              { sourceHint.label }
+            </Text>
+            <MaterialCommunityIcons name="chevron-right" size={14} color={colors.M} />
+          </TouchableOpacity>
+        ) : (
+          <View style={[styles.sourceHintRow, { borderBottomColor: colors.L15 }]}>
+            <MaterialCommunityIcons
+              name={sourceHint.icon}
+              size={14}
+              color={sourceHint.isWarning ? colors.warn : colors.M}
+            />
+            <Text
+              style={[
+                typography.small,
+                styles.sourceHintText,
+                { color: sourceHint.isWarning ? colors.warn : colors.M },
+              ]}
+              numberOfLines={2}
+            >
+              { sourceHint.label }
+            </Text>
+          </View>
+        )
+      ) }
+    </View>
   );
 }
 
@@ -185,8 +259,9 @@ function DeckChecklistView({
     parsedDeck.deck?.slots ??
     campaignDeck?.deck.slots ??
     routeSlots;
-  const { plan, cardsMap } = useDeckPhysicalChecklistPlan(effectiveDeckId, currentSlots, parsedDeck.cards);
+  const { plan, allocationsByCanonicalCode, cardsMap } = useDeckPhysicalChecklistPlan(effectiveDeckId, currentSlots, parsedDeck.cards);
   const effectiveDeckKey = plan.deckKey || getSafeDeckUuid(effectiveDeckId);
+  const currentCampaignUuid = campaignId?.campaignId || campaignDeck?.campaign?.id?.campaignId;
 
   const handleConfirmAssembly = useCallback(() => {
     if (!effectiveDeckKey) {
@@ -286,16 +361,199 @@ function DeckChecklistView({
     });
   }, [navigation, showSortDialog]);
 
+  const cardSourceHintsByCanonical = useMemo(() => {
+    const hints: { [canonicalCode: string]: CardSourceHint | undefined } = {};
+    const binderByCanonical: { [canonicalCode: string]: number } = {};
+    const missingByCanonical: { [canonicalCode: string]: number } = {};
+    const retrieveByCanonical: { [canonicalCode: string]: ChecklistRetrieveItem[] } = {};
+
+    plan.toTakeFromBinder.forEach(item => {
+      binderByCanonical[item.canonicalCode] = (binderByCanonical[item.canonicalCode] || 0) + item.count;
+    });
+    plan.missingFromCollection.forEach(item => {
+      missingByCanonical[item.canonicalCode] = (missingByCanonical[item.canonicalCode] || 0) + item.count;
+    });
+    plan.toRetrieveFromOtherDecks.forEach(item => {
+      if (!retrieveByCanonical[item.canonicalCode]) {
+        retrieveByCanonical[item.canonicalCode] = [];
+      }
+      retrieveByCanonical[item.canonicalCode].push(item);
+    });
+
+    const allCodes = new Set<string>([
+      ...Object.keys(binderByCanonical),
+      ...Object.keys(missingByCanonical),
+      ...Object.keys(retrieveByCanonical),
+      ...Object.keys(currentSlots || {}).map(code => {
+        const c = cardsMap[code];
+        return c ? getCanonicalCardCode(c) : code;
+      }),
+    ]);
+
+    allCodes.forEach(canonicalCode => {
+      const allocation = allocationsByCanonicalCode[canonicalCode];
+      const selfHolder = allocation?.holders.find(h => h.deckKey === effectiveDeckKey);
+      const heldBySelfNow = plan.assembled ? (selfHolder?.heldCopies ?? 0) : 0;
+      const uncertainSelfNow = plan.assembled ? (selfHolder?.uncertainCopies ?? 0) : 0;
+      const binderQty = binderByCanonical[canonicalCode] || 0;
+      const missingQty = missingByCanonical[canonicalCode] || 0;
+      const retrieveItems = retrieveByCanonical[canonicalCode] || [];
+
+      if (binderQty === 0 && missingQty === 0 && retrieveItems.length === 0 && uncertainSelfNow === 0) {
+        return;
+      }
+
+      const candidateHolders = filter(
+        allocation?.holders || [],
+        h =>
+          h.deckKey !== effectiveDeckKey &&
+          (!currentCampaignUuid || h.campaignId?.campaignId !== currentCampaignUuid) &&
+          (h.heldCopies > 0 || h.uncertainCopies > 0)
+      );
+
+      const parts: string[] = [];
+      let icon: CardSourceHint['icon'] = 'archive-outline';
+      let isWarning = false;
+
+      if (uncertainSelfNow > 0 && retrieveItems.length === 0) {
+        const otherLabels = selfHolder?.uncertainWithDecks || [];
+        parts.push(
+          otherLabels.length > 0
+            ? t`${uncertainSelfNow}x uncertain (here or in ${otherLabels.join(' / ')})`
+            : t`${uncertainSelfNow}x uncertain physical location`
+        );
+        icon = 'help-circle-outline';
+        isWarning = true;
+      }
+
+      if (retrieveItems.length > 0) {
+        const retrieveLabels = retrieveItems.map(item => {
+          const source = item.fromCampaignName
+            ? `${item.fromDeckName} (${item.fromCampaignName})`
+            : item.fromDeckName;
+          return t`${item.count}x from ${source}`;
+        });
+        parts.push(retrieveLabels.join(' · '));
+        const hasUncertainRetrieve = retrieveItems.some(item => item.fromDeckName.includes('('));
+        icon = hasUncertainRetrieve ? 'help-circle-outline' : 'swap-horizontal';
+        isWarning = hasUncertainRetrieve;
+      }
+
+      if (binderQty > 0) {
+        parts.push(t`${binderQty}x from binder`);
+      }
+
+      if (missingQty > 0) {
+        parts.push(t`${missingQty}x missing from collection`);
+        if (retrieveItems.length === 0 && binderQty === 0) {
+          icon = 'alert-circle-outline';
+          isWarning = true;
+        }
+      }
+
+      const targetCount = selfHolder?.targetCopies || (heldBySelfNow + binderQty + missingQty + retrieveItems.reduce((a, b) => a + b.count, 0));
+
+      hints[canonicalCode] = {
+        canonicalCode,
+        icon,
+        isWarning,
+        label: parts.join(' · '),
+        canPickSource: plan.assembled && (candidateHolders.length > 0 || uncertainSelfNow > 0),
+        candidateHolders,
+        heldBySelfNow,
+        targetCount,
+      };
+    });
+
+    return hints;
+  }, [plan, allocationsByCanonicalCode, cardsMap, currentSlots, effectiveDeckKey, currentCampaignUuid]);
+
+  const handlePickSource = useCallback((card: ListCard, hint: CardSourceHint) => {
+    if (!effectiveDeckKey) {
+      return;
+    }
+    const buttons: AlertButton[] = [];
+    const neededNow = Math.max(1, hint.targetCount - hint.heldBySelfNow);
+
+    hint.candidateHolders.forEach(holder => {
+      const label = holder.campaignName
+        ? `${holder.deckName} (${holder.campaignName})`
+        : holder.deckName;
+      const availableInHolder = holder.heldCopies > 0 ? holder.heldCopies : holder.uncertainCopies;
+      const take = Math.min(neededNow, Math.max(1, availableInHolder));
+      buttons.push({
+        text: t`Took from ${label}`,
+        onPress: () => {
+          dispatch(
+            setDeckCardPhysicalPossession(
+              holder.deckKey,
+              hint.canonicalCode,
+              Math.max(0, availableInHolder - take)
+            )
+          );
+          dispatch(
+            setDeckCardPhysicalPossession(
+              effectiveDeckKey,
+              hint.canonicalCode,
+              Math.min(hint.targetCount, hint.heldBySelfNow + take)
+            )
+          );
+        },
+      });
+    });
+
+    buttons.push({
+      text: t`Confirm in this deckbox (from binder / already here)`,
+      onPress: () => {
+        dispatch(
+          setDeckCardPhysicalPossession(
+            effectiveDeckKey,
+            hint.canonicalCode,
+            hint.targetCount
+          )
+        );
+      },
+    });
+
+    buttons.push({
+      text: t`Leave as uncertain`,
+      onPress: () => {
+        dispatch(
+          setDeckCardPhysicalPossession(
+            effectiveDeckKey,
+            hint.canonicalCode,
+            -1
+          )
+        );
+      },
+    });
+
+    buttons.push({
+      text: t`Cancel`,
+      style: 'cancel',
+    });
+
+    Alert.alert(
+      card.name,
+      t`Where did you take the physical copy from?`,
+      buttons
+    );
+  }, [dispatch, effectiveDeckKey]);
+
   const renderCard = useCallback((card: ListCard, cardId: string, onPressId: (id: string, card: ListCard) => void) => {
+    const fullCard = cardsMap[card.code];
+    const canonicalCode = fullCard ? getCanonicalCardCode(fullCard) : card.code;
     return (
       <ChecklistCard
         key={card.code}
         id={cardId}
         card={card}
         pressCard={onPressId}
+        sourceHint={cardSourceHintsByCanonical[canonicalCode]}
+        onPickSource={handlePickSource}
       />
     );
-  }, []);
+  }, [cardsMap, cardSourceHintsByCanonical, handlePickSource]);
 
   const clearChecklist = useCallback(() => {
     dispatch(resetDeckChecklist(effectiveDeckId));
@@ -319,21 +577,21 @@ function DeckChecklistView({
 
   const statusText = useMemo(() => {
     if (!plan.assembled) {
-      return t`📦 Deck not yet physically assembled`;
+      return t`Deck not yet physically assembled`;
     }
     if (plan.hasPendingUpgrade) {
-      return t`🔄 Pending Physical Upgrade (${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox)`;
+      return t`Pending Physical Upgrade (${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox)`;
     }
     if (plan.borrowedFromSelfCount > 0 || plan.uncertainCount > 0) {
       if (plan.uncertainCount > 0 && plan.borrowedFromSelfCount > 0) {
-        return t`⚠️ ${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.borrowedFromSelfCount} missing · ❓ ${plan.uncertainCount} uncertain`;
+        return t`${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.borrowedFromSelfCount} missing · ${plan.uncertainCount} uncertain`;
       }
       if (plan.uncertainCount > 0) {
-        return t`❓ ${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.uncertainCount} uncertain (check deckboxes)`;
+        return t`${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.uncertainCount} uncertain (check deckboxes)`;
       }
-      return t`⚠️ ${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.borrowedFromSelfCount} missing (in newer campaign)`;
+      return t`${plan.inDeckboxCount}/${plan.totalTargetCount} in deckbox · ${plan.borrowedFromSelfCount} missing (in newer campaign)`;
     }
-    return t`✅ Physically Assembled in Deckbox (${plan.inDeckboxCount}/${plan.totalTargetCount})`;
+    return t`Physically Assembled in Deckbox (${plan.inDeckboxCount}/${plan.totalTargetCount})`;
   }, [plan.assembled, plan.hasPendingUpgrade, plan.inDeckboxCount, plan.totalTargetCount, plan.borrowedFromSelfCount, plan.uncertainCount]);
 
   return (
@@ -398,16 +656,23 @@ function DeckChecklistView({
           ) }
         </View>
         <TouchableOpacity style={styles.toggleGuideButton} onPress={toggleGuide}>
-          <Text style={[typography.small, typography.bold, { color: colors.M }]}>
-            { guideExpanded
-              ? t`▲ Hide Physical Assembly / Swap Guide`
-              : t`▼ View Physical Assembly / Swap Guide` }
-          </Text>
+          <View style={styles.toggleGuideRow}>
+            <MaterialCommunityIcons
+              name={guideExpanded ? 'chevron-up' : 'chevron-down'}
+              size={16}
+              color={colors.M}
+            />
+            <Text style={[typography.small, typography.bold, { color: colors.M, marginLeft: 4 }]}>
+              { guideExpanded
+                ? t`Hide Physical Assembly / Swap Guide`
+                : t`View Physical Assembly / Swap Guide` }
+            </Text>
+          </View>
         </TouchableOpacity>
         { guideExpanded && (
           <ScrollView style={styles.guideScroll} nestedScrollEnabled>
             <ChecklistSectionBlock
-              title={t`📤 Remove from Deckbox (Return to Binder)`}
+              title={t`Remove from Deckbox (Return to Binder)`}
               items={plan.toReturnToBinder}
               cardsMap={cardsMap}
               emptyText={t`No cards need to be returned to the binder.`}
@@ -417,20 +682,20 @@ function DeckChecklistView({
               cardsMap={cardsMap}
             />
             <ChecklistSectionBlock
-              title={t`📦 Take from Binder / Box`}
+              title={t`Take from Binder / Box`}
               items={plan.toTakeFromBinder}
               cardsMap={cardsMap}
               emptyText={t`No cards need to be taken from the binder.`}
             />
             <ChecklistSectionBlock
-              title={t`✅ Already in Deckbox`}
+              title={t`Already in Deckbox`}
               items={plan.alreadyInDeckbox}
               cardsMap={cardsMap}
               emptyText={t`No cards from this deck are in the deckbox yet.`}
             />
             { plan.missingFromCollection.length > 0 && (
               <ChecklistSectionBlock
-                title={t`⚠️ Missing from Physical Collection`}
+                title={t`Missing from Physical Collection`}
                 items={plan.missingFromCollection}
                 cardsMap={cardsMap}
                 emptyText=""
@@ -515,6 +780,23 @@ const styles = StyleSheet.create({
   },
   toggleGuideButton: {
     paddingVertical: xs,
+  },
+  toggleGuideRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sourceHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: m,
+    paddingBottom: xs,
+    paddingTop: 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  sourceHintText: {
+    flex: 1,
+    marginLeft: 6,
+    marginRight: 4,
   },
   guideScroll: {
     maxHeight: 240,

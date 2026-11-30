@@ -1188,6 +1188,7 @@ export function useDeckPhysicalChecklistPlan(
   extraCards?: CardsMap
 ): {
   plan: DeckPhysicalChecklistPlan;
+  allocationsByCanonicalCode: { [canonicalCode: string]: CardPhysicalAllocation };
   cardsMap: CardsMap;
   loading: boolean;
 } {
@@ -1371,8 +1372,8 @@ export function useDeckPhysicalChecklistPlan(
             if (take > 0) {
               const uncertainSuffix = holder.uncertainCopies > 0 && holder.heldCopies === 0
                 ? (holder.uncertainWithDecks.length > 0
-                    ? ` (❓ ou em ${holder.uncertainWithDecks.join(' / ')})`
-                    : ' (❓ incerta)')
+                    ? ` (incerta — ou em ${holder.uncertainWithDecks.join(' / ')})`
+                    : ' (incerta)')
                 : '';
               toRetrieveFromOtherDecks.push({
                 code,
@@ -1433,6 +1434,7 @@ export function useDeckPhysicalChecklistPlan(
 
   return {
     plan,
+    allocationsByCanonicalCode,
     cardsMap,
     loading: baseLoading || deckCardsLoading,
   };

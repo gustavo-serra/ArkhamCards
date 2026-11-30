@@ -9174,18 +9174,18 @@ msgstr "Calculando alocações físicas..."
 msgid "Active Conflicts & Borrowed Cards (${ conflictCount })"
 msgstr "Resumo de Conflitos e Empréstimos Ativos (${ conflictCount })"
 
-msgid "✅ No physical conflicts among assembled decks right now."
-msgstr "✅ Nenhum conflito físico entre os decks montados no momento."
+msgid "No physical conflicts among assembled decks right now."
+msgstr "Nenhum conflito físico entre os decks montados no momento."
 
 #, javascript-format
 msgid "In use: ${ totalRequested } / Owned: ${ totalOwned }"
 msgstr "Em uso: ${ totalRequested } / Na coleção: ${ totalOwned }"
 
-msgid "📦 Physical copy currently held by:"
-msgstr "📦 Cópia física atual com:"
+msgid "Physical copy currently held by:"
+msgstr "Cópia física atual com:"
 
-msgid "⚠️ Borrowed / Missing in:"
-msgstr "⚠️ Emprestada / Faltando em:"
+msgid "Borrowed / Missing in:"
+msgstr "Emprestada / Faltando em:"
 
 #, javascript-format
 msgid "• ${ deckLabel }: missing ${ missingCount }x"
@@ -9202,11 +9202,11 @@ msgstr "Nenhum deck marcado como fisicamente montado."
 msgid "${ totalPhysicalCards } cards · Assembled: ${ assembledDate }"
 msgstr "${ totalPhysicalCards } cartas · Montado em: ${ assembledDate }"
 
-msgid "🔄 Pending Physical Upgrade"
-msgstr "🔄 Upgrade Físico Pendente"
+msgid "Pending Physical Upgrade"
+msgstr "Upgrade Físico Pendente"
 
-msgid "✅ Physically Assembled"
-msgstr "✅ Montado Fisicamente"
+msgid "Physically Assembled"
+msgstr "Montado Fisicamente"
 
 msgid "Update Deckbox"
 msgstr "Atualizar Deckbox"
@@ -9264,16 +9264,16 @@ msgid "${ heldCount }/${ physicalCount }x in Deckbox"
 msgstr "${ heldCount }/${ physicalCount }x na Deckbox"
 
 #, javascript-format
-msgid "⚠️ Borrowed (${ borrowedCount }x) by: ${ borrowedDecksLabel }"
-msgstr "⚠️ Emprestada (${ borrowedCount }x) para: ${ borrowedDecksLabel }"
+msgid "Borrowed (${ borrowedCount }x) by: ${ borrowedDecksLabel }"
+msgstr "Emprestada (${ borrowedCount }x) para: ${ borrowedDecksLabel }"
 
 #, javascript-format
-msgid "⚠️ Borrowed / Missing (${ borrowedCount }x)"
-msgstr "⚠️ Emprestada / Faltando (${ borrowedCount }x)"
+msgid "Borrowed / Missing (${ borrowedCount }x)"
+msgstr "Emprestada / Faltando (${ borrowedCount }x)"
 
 #, javascript-format
-msgid "🔄 Pending physical upgrade (${ physicalCount }x -> ${ targetCount }x)"
-msgstr "🔄 Upgrade físico pendente (${ physicalCount }x -> ${ targetCount }x)"
+msgid "Pending physical upgrade (${ physicalCount }x -> ${ targetCount }x)"
+msgstr "Upgrade físico pendente (${ physicalCount }x -> ${ targetCount }x)"
 
 msgid "Physical Collection & Where to Find"
 msgstr "Coleção Física & Onde Encontrar"
@@ -9288,8 +9288,8 @@ msgid "In Decks"
 msgstr "Em Decks"
 
 #, javascript-format
-msgid "⚠️ Missing ${ conflictCount } physical copies"
-msgstr "⚠️ Faltam ${ conflictCount } cópias físicas"
+msgid "Missing ${ conflictCount } physical copies"
+msgstr "Faltam ${ conflictCount } cópias físicas"
 
 msgid "Inventory by Pack / Printing"
 msgstr "Estoque por Pacote / Impressão"
@@ -9310,14 +9310,14 @@ msgid "Where are my copies right now?"
 msgstr "Onde estão minhas cópias agora?"
 
 #, javascript-format
-msgid "📦 In Binder / Box: ${ inBinder }x"
-msgstr "📦 No Fichário / Caixa: ${ inBinder }x"
+msgid "In Binder / Box: ${ inBinder }x"
+msgstr "No Fichário / Caixa: ${ inBinder }x"
 
 msgid "No assembled deck is currently using this card."
 msgstr "Nenhum deck montado está usando esta carta no momento."
 
-msgid "🔄 Retrieve from Other Decks"
-msgstr "🔄 Resgatar de Outros Decks"
+msgid "Retrieve from Other Decks"
+msgstr "Resgatar de Outros Decks"
 
 msgid "No cards need to be retrieved from another deck."
 msgstr "Nenhuma carta precisa ser retirada de outro deck."
@@ -9325,14 +9325,14 @@ msgstr "Nenhuma carta precisa ser retirada de outro deck."
 msgid "From:"
 msgstr "De:"
 
-msgid "📦 Deck not yet physically assembled"
-msgstr "📦 Deck ainda não montado fisicamente"
+msgid "Deck not yet physically assembled"
+msgstr "Deck ainda não montado fisicamente"
 
-msgid "🔄 Pending Physical Upgrade (Deckbox out of date)"
-msgstr "🔄 Upgrade Físico Pendente (Deckbox desatualizada)"
+msgid "Pending Physical Upgrade (Deckbox out of date)"
+msgstr "Upgrade Físico Pendente (Deckbox desatualizada)"
 
-msgid "✅ Physically Assembled in Deckbox"
-msgstr "✅ Montado Fisicamente na Deckbox"
+msgid "Physically Assembled in Deckbox"
+msgstr "Montado Fisicamente na Deckbox"
 
 msgid "Physical Collection Assistant (Deckbox)"
 msgstr "Assistente de Coleção Física (Deckbox)"
@@ -9352,44 +9352,44 @@ msgstr "Atualizar Posse Física (Resgatar Emprestadas)"
 msgid "Disassemble Deck (Return to Binder)"
 msgstr "Desmontar Deck (Devolver ao Fichário)"
 
-msgid "▲ Hide Physical Assembly / Swap Guide"
-msgstr "▲ Ocultar Guia de Montagem / Troca Física"
+msgid "Hide Physical Assembly / Swap Guide"
+msgstr "Ocultar Guia de Montagem / Troca Física"
 
-msgid "▼ View Physical Assembly / Swap Guide"
-msgstr "▼ Ver Guia de Montagem / Troca Física"
+msgid "View Physical Assembly / Swap Guide"
+msgstr "Ver Guia de Montagem / Troca Física"
 
-msgid "📤 Remove from Deckbox (Return to Binder)"
-msgstr "📤 Retirar da Deckbox (Devolver ao Fichário)"
+msgid "Remove from Deckbox (Return to Binder)"
+msgstr "Retirar da Deckbox (Devolver ao Fichário)"
 
 msgid "No cards need to be returned to the binder."
 msgstr "Nenhuma carta precisa ser devolvida ao fichário."
 
-msgid "📦 Take from Binder / Box"
-msgstr "📦 Pegar do Fichário / Caixa"
+msgid "Take from Binder / Box"
+msgstr "Pegar do Fichário / Caixa"
 
 msgid "No cards need to be taken from the binder."
 msgstr "Nenhuma carta precisa ser retirada do fichário."
 
-msgid "✅ Already in Deckbox"
-msgstr "✅ Já estão na Deckbox"
+msgid "Already in Deckbox"
+msgstr "Já estão na Deckbox"
 
 msgid "No cards from this deck are in the deckbox yet."
 msgstr "Nenhuma carta deste deck está na deckbox ainda."
 
-msgid "⚠️ Missing from Physical Collection"
-msgstr "⚠️ Faltam na Coleção Física"
+msgid "Missing from Physical Collection"
+msgstr "Faltam na Coleção Física"
 
-msgid "✅ Physically Assembled (Disassemble)"
-msgstr "✅ Montado Fisicamente (Desmontar)"
+msgid "Physically Assembled (Disassemble)"
+msgstr "Montado Fisicamente (Desmontar)"
 
-msgid "📦 Mark as Physically Assembled"
-msgstr "📦 Marcar como Montado Fisicamente"
+msgid "Mark as Physically Assembled"
+msgstr "Marcar como Montado Fisicamente"
 
-msgid "🤝 Friend's Deck (Ignored in Collection)"
-msgstr "🤝 Deck de Amigo (Ignorado na Coleção)"
+msgid "Friend's Deck (Ignored in Collection)"
+msgstr "Deck de Amigo (Ignorado na Coleção)"
 
-msgid "🤝 Friend's Deck (Doesn't use my collection)"
-msgstr "🤝 Deck de Amigo (Não usa minha coleção)"
+msgid "Friend's Deck (Doesn't use my collection)"
+msgstr "Deck de Amigo (Não usa minha coleção)"
 
 msgid "This Campaign Only"
 msgstr "Apenas Esta Campanha"
@@ -9400,14 +9400,14 @@ msgstr "Todos os Decks Físicos Montados (Global)"
 msgid "The total number of these cards among decks from this campaign and your other physically assembled decks exceeds your card collection."
 msgstr "O total dessas cartas entre os decks desta campanha e seus outros decks físicos montados excede sua coleção."
 
-msgid "🤝 Friend's Deck (Ignored in your Physical Collection)"
-msgstr "🤝 Deck de Amigo (Ignorado na sua Coleção Física)"
+msgid "Friend's Deck (Ignored in your Physical Collection)"
+msgstr "Deck de Amigo (Ignorado na sua Coleção Física)"
 
-msgid "🔄 Pending Physical Upgrade (Deckbox needs updating)"
-msgstr "🔄 Upgrade Físico Pendente (Deckbox precisa ser atualizada)"
+msgid "Pending Physical Upgrade (Deckbox needs updating)"
+msgstr "Upgrade Físico Pendente (Deckbox precisa ser atualizada)"
 
-msgid "📦 Not yet physically assembled"
-msgstr "📦 Ainda não montado fisicamente"
+msgid "Not yet physically assembled"
+msgstr "Ainda não montado fisicamente"
 
 #, javascript-format
 msgid "To assemble now: ${ binderCount } from binder, ${ retrieveCount } from other assembled decks (${ missingCount } missing from collection)."
@@ -9429,8 +9429,8 @@ msgid "Physical Collection (Deckbox)"
 msgstr "Coleção Física (Deckbox)"
 
 #, javascript-format
-msgid "⚠️ ${ retrieveCount } card(s) from this deck are borrowed by a more recently assembled deck."
-msgstr "⚠️ ${ retrieveCount } carta(s) deste deck estão emprestadas para outro deck montado mais recente."
+msgid "${ retrieveCount } card(s) from this deck are borrowed by a more recently assembled deck."
+msgstr "${ retrieveCount } carta(s) deste deck estão emprestadas para outro deck montado mais recente."
 
 #, javascript-format
 msgid "To update deckbox: return ${ returnCount } to binder and take ${ binderCount }."
@@ -9671,8 +9671,8 @@ msgid "Assemble Chronologically"
 msgstr "Montar em ordem"
 
 #, javascript-format
-msgid "⚠️ ${ missingInDeck } card(s) missing (in newer deck)"
-msgstr "⚠️ ${ missingInDeck } carta(s) faltando (em deck mais novo)"
+msgid "${ missingInDeck } card(s) missing (in newer deck)"
+msgstr "${ missingInDeck } carta(s) faltando (em deck mais novo)"
 
 msgid "Assemble Open Campaigns Chronologically"
 msgstr "Montar campanhas em aberto em ordem cronológica"
@@ -9681,12 +9681,12 @@ msgid "Marks uncontested cards in older campaigns and missing cards where newer 
 msgstr "Marca cartas remanescentes nas campanhas antigas e cartas faltantes tomadas por campanhas mais novas"
 
 #, javascript-format
-msgid "⚠️ Partially Assembled (${ inDeckboxCount }/${ totalTargetCount } in deckbox)"
-msgstr "⚠️ Parcialmente Montado (${ inDeckboxCount }/${ totalTargetCount } na deckbox)"
+msgid "Partially Assembled (${ inDeckboxCount }/${ totalTargetCount } in deckbox)"
+msgstr "Parcialmente Montado (${ inDeckboxCount }/${ totalTargetCount } na deckbox)"
 
 #, javascript-format
-msgid "⚠️ ${ borrowedCount } card(s) from this deck are currently in a more recently played campaign."
-msgstr "⚠️ ${ borrowedCount } carta(s) deste deck estão atualmente em uma campanha jogada mais recentemente."
+msgid "${ borrowedCount } card(s) from this deck are currently in a more recently played campaign."
+msgstr "${ borrowedCount } carta(s) deste deck estão atualmente em uma campanha jogada mais recentemente."
 
 #, javascript-format
 msgid "All ${ totalTargetCount } physical card(s) are allocated in this deckbox."
@@ -9701,19 +9701,19 @@ msgid "To assemble now: ${ binderCount } from binder, ${ retrieveCount } from ot
 msgstr "Para montar agora: ${ binderCount } do fichário, ${ retrieveCount } de outras campanhas."
 
 #, javascript-format
-msgid "🔄 Pending Physical Upgrade (${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox)"
-msgstr "🔄 Upgrade Físico Pendente (${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox)"
+msgid "Pending Physical Upgrade (${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox)"
+msgstr "Upgrade Físico Pendente (${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox)"
 
 #, javascript-format
-msgid "⚠️ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.borrowedFromSelfCount } missing (in newer campaign)"
-msgstr "⚠️ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.borrowedFromSelfCount } faltando (em campanha mais recente)"
+msgid "${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.borrowedFromSelfCount } missing (in newer campaign)"
+msgstr "${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.borrowedFromSelfCount } faltando (em campanha mais recente)"
 
 #, javascript-format
-msgid "✅ Physically Assembled in Deckbox (${ plan.inDeckboxCount }/${ plan.totalTargetCount })"
-msgstr "✅ Montado Fisicamente na Deckbox (${ plan.inDeckboxCount }/${ plan.totalTargetCount })"
+msgid "Physically Assembled in Deckbox (${ plan.inDeckboxCount }/${ plan.totalTargetCount })"
+msgstr "Montado Fisicamente na Deckbox (${ plan.inDeckboxCount }/${ plan.totalTargetCount })"
 
-msgid "⚠️ \"Ignore Collection\" is enabled. The app is assuming you own max copies of every card."
-msgstr "⚠️ \"Ignorar Coleção\" está ativado. O aplicativo está assumindo que você possui cópias máximas de todas as cartas."
+msgid "\"Ignore Collection\" is enabled. The app is assuming you own max copies of every card."
+msgstr "\"Ignorar Coleção\" está ativado. O aplicativo está assumindo que você possui cópias máximas de todas as cartas."
 
 msgid "Use My Real Collection (Disable Ignore Collection)"
 msgstr "Usar Minha Coleção Real (Desativar Ignorar Coleção)"
@@ -9722,38 +9722,71 @@ msgid "Sync Chronological Order (Most Recent Campaign Priority)"
 msgstr "Sincronizar Ordem Cronológica (Prioridade para Campanha Mais Recente)"
 
 #, javascript-format
-msgid "❓ Uncertain (${ uncertainCount }x)"
-msgstr "❓ Incerta (${ uncertainCount }x)"
+msgid "Uncertain (${ uncertainCount }x)"
+msgstr "Incerta (${ uncertainCount }x)"
 
 #, javascript-format
-msgid "❓ Could be here or in: ${ uncertainDecksLabel }"
-msgstr "❓ Pode estar aqui ou em: ${ uncertainDecksLabel }"
+msgid "Could be here or in: ${ uncertainDecksLabel }"
+msgstr "Pode estar aqui ou em: ${ uncertainDecksLabel }"
 
 #, javascript-format
-msgid "❓ Uncertain physical location (${ uncertainCount }x)"
-msgstr "❓ Localização física incerta (${ uncertainCount }x)"
+msgid "Uncertain physical location (${ uncertainCount }x)"
+msgstr "Localização física incerta (${ uncertainCount }x)"
 
-msgid "✅ Here"
-msgstr "✅ Está aqui"
+msgid "Here"
+msgstr "Está aqui"
 
-msgid "❌ Took from here"
-msgstr "❌ Tirei daqui"
+msgid "Took from here"
+msgstr "Tirei daqui"
 
-msgid "❓ Uncertain"
-msgstr "❓ Incerta"
-
-#, javascript-format
-msgid "⚠️ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.borrowedFromSelfCount } missing · ❓ ${ plan.uncertainCount } uncertain"
-msgstr "⚠️ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.borrowedFromSelfCount } faltando · ❓ ${ plan.uncertainCount } incerta(s)"
+msgid "Uncertain"
+msgstr "Incerta"
 
 #, javascript-format
-msgid "❓ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.uncertainCount } uncertain (check deckboxes)"
-msgstr "❓ ${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.uncertainCount } incerta(s) (verificar deckboxes)"
+msgid "${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.borrowedFromSelfCount } missing · ${ plan.uncertainCount } uncertain"
+msgstr "${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.borrowedFromSelfCount } faltando · ${ plan.uncertainCount } incerta(s)"
 
 #, javascript-format
-msgid "⚠️ ${ borrowedCount } card(s) in a newer campaign · ❓ ${ uncertainCount } card(s) with uncertain deckbox."
-msgstr "⚠️ ${ borrowedCount } carta(s) em campanha mais recente · ❓ ${ uncertainCount } carta(s) com deckbox incerta."
+msgid "${ plan.inDeckboxCount }/${ plan.totalTargetCount } in deckbox · ${ plan.uncertainCount } uncertain (check deckboxes)"
+msgstr "${ plan.inDeckboxCount }/${ plan.totalTargetCount } na deckbox · ${ plan.uncertainCount } incerta(s) (verificar deckboxes)"
 
 #, javascript-format
-msgid "❓ ${ uncertainCount } card(s) have uncertain physical location between older campaigns."
-msgstr "❓ ${ uncertainCount } carta(s) com localização física incerta entre campanhas antigas."
+msgid "${ borrowedCount } card(s) in a newer campaign · ${ uncertainCount } card(s) with uncertain deckbox."
+msgstr "${ borrowedCount } carta(s) em campanha mais recente · ${ uncertainCount } carta(s) com deckbox incerta."
+
+#, javascript-format
+msgid "${ uncertainCount } card(s) have uncertain physical location between older campaigns."
+msgstr "${ uncertainCount } carta(s) com localização física incerta entre campanhas antigas."
+
+#, javascript-format
+msgid "${ uncertainSelfNow }x uncertain (here or in ${ otherLabels.join(' / ') })"
+msgstr "${ uncertainSelfNow }x incerta (aqui ou em ${ otherLabels.join(' / ') })"
+
+#, javascript-format
+msgid "${ uncertainSelfNow }x uncertain physical location"
+msgstr "${ uncertainSelfNow }x localização física incerta"
+
+#, javascript-format
+msgid "${ item.count }x from ${ source }"
+msgstr "${ item.count }x de ${ source }"
+
+#, javascript-format
+msgid "${ binderQty }x from binder"
+msgstr "${ binderQty }x do fichário"
+
+#, javascript-format
+msgid "${ missingQty }x missing from collection"
+msgstr "${ missingQty }x faltando na coleção"
+
+#, javascript-format
+msgid "Took from ${ label }"
+msgstr "Tirei de ${ label }"
+
+msgid "Confirm in this deckbox (from binder / already here)"
+msgstr "Confirmar nesta deckbox (do fichário / já está aqui)"
+
+msgid "Leave as uncertain"
+msgstr "Deixar como incerta"
+
+msgid "Where did you take the physical copy from?"
+msgstr "De onde você pegou a cópia física?"

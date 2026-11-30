@@ -513,8 +513,8 @@ export default function DeckOverlapComponent({ parsedDeck, deckId, cards, campai
                 ]}
               >
                 { isCurrentDeckAssembled
-                  ? t`✅ Physically Assembled (Disassemble)`
-                  : t`📦 Mark as Physically Assembled` }
+                  ? t`Physically Assembled (Disassemble)`
+                  : t`Mark as Physically Assembled` }
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -534,8 +534,8 @@ export default function DeckOverlapComponent({ parsedDeck, deckId, cards, campai
                 ]}
               >
                 { isCurrentDeckExcluded
-                  ? t`🤝 Friend's Deck (Ignored in Collection)`
-                  : t`🤝 Friend's Deck (Doesn't use my collection)` }
+                  ? t`Friend's Deck (Ignored in Collection)`
+                  : t`Friend's Deck (Doesn't use my collection)` }
               </Text>
             </TouchableOpacity>
           </View>

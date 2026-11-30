@@ -287,7 +287,7 @@ export default function PhysicalCollectionManagerView() {
               <View style={[space.paddingSideS, space.paddingBottomS]}>
                 <View style={[styles.deckCard, borderStyle, { backgroundColor: colors.L20 }]}>
                   <Text style={[typography.small, typography.bold, { color: colors.warn }]}>
-                    {t`⚠️ "Ignore Collection" is enabled. The app is assuming you own max copies of every card.`}
+                    {t`"Ignore Collection" is enabled. The app is assuming you own max copies of every card.`}
                   </Text>
                   <View style={space.marginTopXs}>
                     <DeckButton
@@ -328,7 +328,7 @@ export default function PhysicalCollectionManagerView() {
                 <View style={space.paddingS}>
                   {conflictAllocations.length === 0 ? (
                     <Text style={[typography.text, { color: colors.D10 }]}>
-                      {t`✅ No physical conflicts among assembled decks right now.`}
+                      {t`No physical conflicts among assembled decks right now.`}
                     </Text>
                   ) : (
                     map(conflictAllocations, (alloc, idx) => {
@@ -374,7 +374,7 @@ export default function PhysicalCollectionManagerView() {
                             {holdingDecks.length > 0 && (
                               <View style={space.marginTopXs}>
                                 <Text style={[typography.small, typography.bold, { color: colors.D20 }]}>
-                                  {t`📦 Physical copy currently held by:`}
+                                  {t`Physical copy currently held by:`}
                                 </Text>
                                 {map(holdingDecks, holder => (
                                   <Text
@@ -390,7 +390,7 @@ export default function PhysicalCollectionManagerView() {
                             {borrowingDecks.length > 0 && (
                               <View style={space.marginTopXs}>
                                 <Text style={[typography.small, typography.bold, { color: colors.warn }]}>
-                                  {t`⚠️ Borrowed / Missing in:`}
+                                  {t`Borrowed / Missing in:`}
                                 </Text>
                                 {map(borrowingDecks, holder => {
                                   const deckLabel = `${holder.deckName}${holder.campaignName ? ` (${holder.campaignName})` : ''}`;
@@ -468,20 +468,20 @@ export default function PhysicalCollectionManagerView() {
                             {trackedDeck.hasPendingUpgrade ? (
                               <View style={[styles.statusBadge, { backgroundColor: colors.upgrade }]}>
                                 <Text style={[typography.small, typography.bold, { color: '#24201C' }]}>
-                                  {t`🔄 Pending Physical Upgrade`}
+                                  {t`Pending Physical Upgrade`}
                                 </Text>
                               </View>
                             ) : (
                               <View style={[styles.statusBadge, { backgroundColor: colors.L30 }]}>
                                 <Text style={[typography.small, typography.bold, { color: colors.D30 }]}>
-                                  {t`✅ Physically Assembled`}
+                                  {t`Physically Assembled`}
                                 </Text>
                               </View>
                             )}
                             {missingInDeck > 0 && (
                               <View style={[styles.statusBadge, { backgroundColor: colors.warn }]}>
                                 <Text style={[typography.small, typography.bold, { color: '#FFFFFF' }]}>
-                                  {t`⚠️ ${missingInDeck} card(s) missing (in newer deck)`}
+                                  {t`${missingInDeck} card(s) missing (in newer deck)`}
                                 </Text>
                               </View>
                             )}

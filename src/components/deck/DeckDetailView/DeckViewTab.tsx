@@ -225,14 +225,14 @@ function DeckPhysicalBoxSection({
   const totalTargetCount = plan.totalTargetCount;
 
   const statusLabel = isFriendDeck
-    ? t`🤝 Friend's Deck (Ignored in your Physical Collection)`
+    ? t`Friend's Deck (Ignored in your Physical Collection)`
     : isAssembled
       ? (plan.hasPendingUpgrade
-          ? t`🔄 Pending Physical Upgrade (Deckbox needs updating)`
+          ? t`Pending Physical Upgrade (Deckbox needs updating)`
           : (borrowedCount > 0 || uncertainCount > 0)
-            ? t`⚠️ Partially Assembled (${inDeckboxCount}/${totalTargetCount} in deckbox)`
-            : t`✅ Physically Assembled in Deckbox`)
-      : t`📦 Not yet physically assembled`;
+            ? t`Partially Assembled (${inDeckboxCount}/${totalTargetCount} in deckbox)`
+            : t`Physically Assembled in Deckbox`)
+      : t`Not yet physically assembled`;
 
   const unbuiltSummary = useMemo(() => {
     if (retrieveCount > 0 && missingCount > 0) {
@@ -266,11 +266,11 @@ function DeckPhysicalBoxSection({
             <Text style={[typography.small, { color: colors.M, marginTop: 2 }]}>
               { isAssembled
                 ? (borrowedCount > 0 && uncertainCount > 0
-                    ? t`⚠️ ${borrowedCount} card(s) in a newer campaign · ❓ ${uncertainCount} card(s) with uncertain deckbox.`
+                    ? t`${borrowedCount} card(s) in a newer campaign · ${uncertainCount} card(s) with uncertain deckbox.`
                     : uncertainCount > 0
-                      ? t`❓ ${uncertainCount} card(s) have uncertain physical location between older campaigns.`
+                      ? t`${uncertainCount} card(s) have uncertain physical location between older campaigns.`
                       : borrowedCount > 0
-                        ? t`⚠️ ${borrowedCount} card(s) from this deck are currently in a more recently played campaign.`
+                        ? t`${borrowedCount} card(s) from this deck are currently in a more recently played campaign.`
                         : (returnCount > 0 || binderCount > 0)
                           ? t`To update deckbox: return ${returnCount} to binder and take ${binderCount}.`
                           : t`All ${totalTargetCount} physical card(s) are allocated in this deckbox.`)

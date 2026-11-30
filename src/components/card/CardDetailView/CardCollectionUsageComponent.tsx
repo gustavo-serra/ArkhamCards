@@ -198,7 +198,7 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
             ]}
           >
             { uncertainCount > 0
-              ? t`❓ Uncertain (${uncertainCount}x)`
+              ? t`Uncertain (${uncertainCount}x)`
               : t`${heldCount}/${physicalCount}x in Deckbox` }
           </Text>
         </View>
@@ -207,8 +207,8 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
         <View style={[styles.warningRow, { backgroundColor: colors.L10 }]}>
           <Text style={[typography.small, typography.bold, { color: colors.D20 }]}>
             { uncertainDecksLabel.length > 0
-              ? t`❓ Could be here or in: ${uncertainDecksLabel}`
-              : t`❓ Uncertain physical location (${uncertainCount}x)` }
+              ? t`Could be here or in: ${uncertainDecksLabel}`
+              : t`Uncertain physical location (${uncertainCount}x)` }
           </Text>
         </View>
       ) }
@@ -216,8 +216,8 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
         <View style={[styles.warningRow, { backgroundColor: colors.L10 }]}>
           <Text style={[typography.small, typography.bold, { color: colors.red }]}>
             { borrowedDecksLabel.length > 0
-              ? t`⚠️ Borrowed (${borrowedCount}x) by: ${borrowedDecksLabel}`
-              : t`⚠️ Borrowed / Missing (${borrowedCount}x)` }
+              ? t`Borrowed (${borrowedCount}x) by: ${borrowedDecksLabel}`
+              : t`Borrowed / Missing (${borrowedCount}x)` }
           </Text>
         </View>
       ) }
@@ -234,7 +234,7 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
             ]}
           >
             <Text style={[typography.small, { color: colors.darkText }]}>
-              { t`✅ Here` }
+              { t`Here` }
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -248,7 +248,7 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
             ]}
           >
             <Text style={[typography.small, { color: colors.darkText }]}>
-              { t`❌ Took from here` }
+              { t`Took from here` }
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -262,7 +262,7 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
             ]}
           >
             <Text style={[typography.small, { color: colors.darkText }]}>
-              { t`❓ Uncertain` }
+              { t`Uncertain` }
             </Text>
           </TouchableOpacity>
         </View>
@@ -270,7 +270,7 @@ function HolderRow({ canonicalCode, holder, showPossessionControls }: HolderRowP
       { holder.hasPendingUpgrade && (
         <View style={[styles.upgradeBadge, { borderColor: colors.M }]}>
           <Text style={[typography.small, { color: colors.D20 }]}>
-            { t`🔄 Pending physical upgrade (${physicalCount}x -> ${targetCount}x)` }
+            { t`Pending physical upgrade (${physicalCount}x -> ${targetCount}x)` }
           </Text>
         </View>
       ) }
@@ -366,7 +366,7 @@ export default function CardCollectionUsageComponent({ card, width }: Props) {
         { conflictCount > 0 && (
           <View style={[styles.conflictBanner, { backgroundColor: colors.warn }]}>
             <Text style={[typography.small, typography.bold, { color: colors.D30 }]}>
-              { t`⚠️ Missing ${conflictCount} physical copies` }
+              { t`Missing ${conflictCount} physical copies` }
             </Text>
           </View>
         ) }
@@ -461,7 +461,7 @@ export default function CardCollectionUsageComponent({ card, width }: Props) {
             </Text>
             <View style={[styles.binderRow, { backgroundColor: colors.L20, borderColor: colors.L10 }]}>
               <Text style={[typography.text, typography.bold, { color: colors.darkText }]}>
-                { t`📦 In Binder / Box: ${inBinder}x` }
+                { t`In Binder / Box: ${inBinder}x` }
               </Text>
             </View>
             { allocation.holders.length > 0 ? (
