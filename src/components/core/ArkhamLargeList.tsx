@@ -154,7 +154,6 @@ export default function ArkhamLargeList<T extends string, Item extends ItemT<T>>
         renderItem={renderFlatItem}
         scrollsToTop
         onEndReached={onLoading}
-        removeClippedSubviews
         onEndReachedThreshold={onEndReachedThreshold ?? 0.5}
         getItemLayout={heightForItem ? getItemLayout : undefined}
         ListHeaderComponent={renderRealHeader}

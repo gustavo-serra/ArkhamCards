@@ -1,9 +1,13 @@
-import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '@navigation/types';
 import {
   ActivityIndicator,
+  FlatList,
   Linking,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  PixelRatio,
   StyleSheet,
   Platform,
   View,
@@ -11,8 +15,6 @@ import {
 } from 'react-native';
 
 import { ScrollView } from 'react-native-gesture-handler';
-import SnapCarousel from 'react-native-snap-carousel';
-import { type SharedValue } from 'react-native-reanimated';
 import { useSelector } from 'react-redux';
 import { msgid, ngettext, t } from 'ttag';
 import { find, filter, map, slice, sortBy, sumBy } from 'lodash';
@@ -253,7 +255,12 @@ function DbCardDetailSwipeViewComponent(props: Props & { parsedDeck: ParsedDeckR
   const ignore_collection = useSettingValue('ignore_collection');
   const showSpoilers = useSelector(getPackSpoilers);
   const [spoilers, toggleShowSpoilers] = useToggles({});
-  const [index, setIndex] = useState(initialIndex);
+  const safeInitialIndex = Math.max(0, Math.min(initialIndex, Math.max(0, cardCodes.length - 1)));
+  const pageWidth = useMemo(() => PixelRatio.roundToNearestPixel(width), [width]);
+  const [index, setIndex] = useState(safeInitialIndex);
+  const flatListRef = useRef<FlatList<Card | undefined>>(null);
+  const hasSettledInitialIndex = useRef(safeInitialIndex === 0);
+  const didInitialScrollRef = useRef(false);
   const [cards, updateCards] = useCards('code', initialCards);
   const [currentCode, currentControl] = useMemo(() => {
     return [
@@ -348,7 +355,6 @@ function DbCardDetailSwipeViewComponent(props: Props & { parsedDeck: ParsedDeckR
     { item: card, index: itemIndex }: {
       item: Card | undefined;
       index: number;
-      animationValue?: SharedValue<number>;
     }
   ): React.ReactElement => {
     const attachment = card ? attachableCards[card.code] : undefined;
@@ -359,7 +365,7 @@ function DbCardDetailSwipeViewComponent(props: Props & { parsedDeck: ParsedDeckR
       <ScrollableCard
         key={itemIndex}
         card={card}
-        width={width}
+        width={pageWidth}
         height={height}
         tabooSetId={tabooSetId}
         customizations={customizations}
@@ -373,28 +379,93 @@ function DbCardDetailSwipeViewComponent(props: Props & { parsedDeck: ParsedDeckR
         attachmentCards={attachmentCards}
       />
     );
-  }, [attachableCards, data, slots, customizationsEditable, tabooSetId, editable, customizations, width, height, setChoice, showCardSpoiler, toggleShowSpoilers, showInvestigatorCards]);
+  }, [attachableCards, data, slots, customizationsEditable, tabooSetId, editable, customizations, pageWidth, height, setChoice, showCardSpoiler, toggleShowSpoilers, showInvestigatorCards]);
+
+  const getItemLayout = useCallback((_: ArrayLike<Card | undefined> | null | undefined, itemIndex: number) => ({
+    length: pageWidth,
+    offset: pageWidth * itemIndex,
+    index: itemIndex,
+  }), [pageWidth]);
+
+  const keyExtractor = useCallback((_: Card | undefined, itemIndex: number) => {
+    return `${itemIndex}-${cardCodes[itemIndex] || 'card'}`;
+  }, [cardCodes]);
+
+  const handleLayout = useCallback(() => {
+    if (!didInitialScrollRef.current && safeInitialIndex > 0 && pageWidth > 0) {
+      didInitialScrollRef.current = true;
+      flatListRef.current?.scrollToOffset({
+        offset: safeInitialIndex * pageWidth,
+        animated: false,
+      });
+    }
+  }, [safeInitialIndex, pageWidth]);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (pageWidth <= 0) {
+      return;
+    }
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const nextIndex = Math.max(0, Math.min(data.length - 1, Math.round(offsetX / pageWidth)));
+    if (!hasSettledInitialIndex.current) {
+      // Ignore spurious initial 0-offset scroll events fired before initialScrollIndex settles on Android
+      if (nextIndex === safeInitialIndex) {
+        hasSettledInitialIndex.current = true;
+      }
+      return;
+    }
+    if (nextIndex !== index) {
+      setIndex(nextIndex);
+    }
+  }, [pageWidth, data.length, safeInitialIndex, index]);
+
+  const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (pageWidth <= 0) {
+      return;
+    }
+    hasSettledInitialIndex.current = true;
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const nextIndex = Math.max(0, Math.min(data.length - 1, Math.round(offsetX / pageWidth)));
+    if (nextIndex !== index) {
+      setIndex(nextIndex);
+    }
+  }, [pageWidth, data.length, index]);
+
+  const handleScrollToIndexFailed = useCallback((info: { index: number }) => {
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToOffset({
+        offset: info.index * pageWidth,
+        animated: false,
+      });
+    });
+  }, [pageWidth]);
+
   return (
     <ParsedDeckContextProvider parsedDeckObj={parsedDeck}>
       <View
-        style={[styles.wrapper, backgroundStyle, { width, height }]}
+        style={[styles.wrapper, backgroundStyle, { width: pageWidth, height }]}
       >
-        <SnapCarousel
-          vertical={false}
-          data={data}
-          firstItem={initialIndex}
-          inactiveSlideOpacity={1}
-          initialNumToRender={data[initialIndex]?.type_code === 'investigator' ? 1 : 2}
-          maxToRenderPerBatch={3}
-          renderItem={renderCard}
-          sliderWidth={width}
-          itemWidth={width}
-          useExperimentalSnap
-          onScrollIndexChanged={setIndex}
+        <FlatList
+          ref={flatListRef}
+          horizontal
+          pagingEnabled
+          bounces={false}
+          directionalLockEnabled
           disableIntervalMomentum
-          activeSlideOffset={5}
-          shouldOptimizeUpdates
-          apparitionDelay={Platform.OS === 'ios' ? 50 : undefined}
+          showsHorizontalScrollIndicator={false}
+          data={data}
+          keyExtractor={keyExtractor}
+          getItemLayout={getItemLayout}
+          initialScrollIndex={safeInitialIndex}
+          initialNumToRender={3}
+          maxToRenderPerBatch={3}
+          windowSize={5}
+          renderItem={renderCard}
+          onLayout={handleLayout}
+          onScroll={handleScroll}
+          onMomentumScrollEnd={handleMomentumScrollEnd}
+          onScrollToIndexFailed={handleScrollToIndexFailed}
+          scrollEventThrottle={16}
         />
         { !!parsedDeck && (
           <>
